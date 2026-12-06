@@ -9,7 +9,7 @@
     <!-- 구글 폰트: 고운 바탕 & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
@@ -18,9 +18,27 @@
             padding: 0;
             transition: background 1.2s ease-in-out, color 0.8s ease;
         }
+        /* 손글씨 글꼴: 제목은 개구체, 본문은 나눔손글씨 펜 */
         .font-serif-kr {
-            font-family: 'Gowun Batang', serif;
+            font-family: 'Gaegu', 'Nanum Pen Script', cursive;
+            letter-spacing: -0.01em;
         }
+        /* 편지 본문·인용구를 펜으로 쓴 손글씨처럼 */
+        #card-body, #card-quote-box, #full-letter-content p {
+            font-family: 'Nanum Pen Script', 'Gaegu', cursive !important;
+            font-size: 23px !important;
+            line-height: 1.6 !important;
+            text-align: left !important;
+            word-break: keep-all;
+        }
+        @media (min-width: 640px) {
+            #card-body, #card-quote-box, #full-letter-content p {
+                font-size: 26px !important;
+            }
+        }
+        /* 줄마다 살짝 기울어져 손으로 쓴 느낌 */
+        #card-body p:nth-child(odd), #full-letter-content p:nth-child(odd) { transform: rotate(-0.25deg); }
+        #card-body p:nth-child(even), #full-letter-content p:nth-child(even) { transform: rotate(0.2deg); }
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
