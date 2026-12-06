@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>온전한 감정을 담은 편지</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 구글 폰트: 고운 바탕 & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            transition: background 1.2s ease-in-out, color 0.8s ease;
+        }
+        .font-serif-kr {
+            font-family: 'Gowun Batang', serif;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(244, 63, 94, 0); }
+        }
+        .seal-pulse {
+            animation: gentlePulse 2.5s infinite;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-amber-50 via-rose-50 to-orange-50 text-stone-800 selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- 배경음악: 같은 폴더의 music.mp3 (2초 ~ 3분 구간만 반복 재생) -->
+    <audio id="bgm" src="music.mp3" preload="auto" playsinline></audio>
+
+    <!-- 배경 파티클 캔버스 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 상단 컨트롤 바 -->
+    <header class="fixed top-0 left-0 right-0 z-30 flex justify-between items-center p-4 sm:px-8 pointer-events-none">
+        <div id="chapter-badge" class="opacity-0 transition-opacity duration-500 pointer-events-auto bg-white/70 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-stone-600 shadow-sm border border-white/50">
+            Prologue
+        </div>
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="toggle-view-btn" onclick="toggleViewMode()" class="hidden bg-white/70 hover:bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-stone-700 shadow-sm border border-white/50 transition-all cursor-pointer">
+                전체 편지 한눈에 보기
+            </button>
+            <button id="sound-btn" onclick="toggleAudio()" class="bg-white/70 hover:bg-white/90 backdrop-blur-md p-2 rounded-full text-stone-700 shadow-sm border border-white/50 transition-all cursor-pointer" title="배경음악 켜기/끄기">
+                <svg id="sound-icon-off" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+                <svg id="sound-icon-on" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 1. 시작 화면 (봉투 열기) -->
+    <main id="envelope-screen" class="relative z-10 flex flex-col items-center justify-center px-6 text-center max-w-lg w-full animate-fade-in-up">
+        <div class="bg-white/80 backdrop-blur-xl p-8 sm:p-12 rounded-3xl shadow-xl border border-white/60 w-full relative overflow-hidden">
+            <div class="w-12 h-1 bg-rose-300/70 rounded-full mx-auto mb-6"></div>
+            <p class="text-xs sm:text-sm tracking-widest text-rose-500 font-medium uppercase mb-3">A Letter & Diary</p>
+            <h1 class="font-serif-kr text-2xl sm:text-3xl font-bold text-stone-800 leading-snug mb-4">
+                온전한 감정을 말로<br>표현하지 못해
+            </h1>
+            <p class="text-sm sm:text-base text-stone-500 leading-relaxed mb-8">
+                다시 한 번 글로 내 감정을 정리해서 드립니다.<br>
+                내가 너를 만나며 느낀 감정 경험에 대한 기록.
+            </p>
+            <button onclick="openLetter()" class="seal-pulse group relative inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 text-white shadow-lg transition-transform duration-300 hover:scale-110 cursor-pointer focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+                </svg>
+            </button>
+            <p class="mt-4 text-xs text-stone-400">하트를 눌러 편지 열어보기 (음악이 함께 재생돼요 🎵)</p>
+        </div>
+    </main>
+
+    <!-- 2. 카드 스토리 뷰 -->
+    <section id="story-screen" class="hidden relative z-10 w-full max-w-2xl px-4 sm:px-6 py-20 flex-col items-center justify-center min-h-screen">
+        <nav id="emotion-tabs" class="flex flex-wrap justify-center gap-2 mb-6"></nav>
+
+        <article id="story-card" class="w-full bg-white/85 backdrop-blur-xl rounded-3xl shadow-xl border border-white/70 p-6 sm:p-10 transition-all duration-500">
+            <div class="flex items-center justify-between border-b border-stone-200/60 pb-4 mb-6">
+                <div>
+                    <span id="card-subtitle" class="text-xs font-semibold tracking-wider uppercase text-rose-500 block mb-1"></span>
+                    <h2 id="card-title" class="font-serif-kr text-2xl sm:text-3xl font-bold text-stone-800"></h2>
+                </div>
+                <div id="card-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-inner bg-rose-50">💌</div>
+            </div>
+
+            <div id="card-quote-box" class="hidden mb-6 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/60 text-stone-700 font-serif-kr text-sm sm:text-base leading-relaxed"></div>
+
+            <div id="card-body" class="space-y-4 text-stone-700 text-base sm:text-[17px] leading-[1.85] font-normal text-justify"></div>
+
+            <div class="mt-10 pt-6 border-t border-stone-200/60 flex items-center justify-between">
+                <button id="prev-btn" onclick="changeChapter(-1)" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    이전 감정
+                </button>
+                <div id="progress-dots" class="flex gap-1.5"></div>
+                <button id="next-btn" onclick="changeChapter(1)" class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white hover:bg-stone-700 shadow-sm transition-all cursor-pointer">
+                    <span id="next-btn-text">다음 감정</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </article>
+    </section>
+
+    <!-- 3. 전체 편지 보기 -->
+    <section id="full-letter-screen" class="hidden relative z-10 w-full max-w-2xl px-4 sm:px-6 py-24 animate-fade-in-up">
+        <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl border border-white/80 p-7 sm:p-12 space-y-8">
+            <div class="text-center border-b border-stone-200 pb-6">
+                <p class="text-xs tracking-widest text-rose-500 font-medium mb-2">FULL LETTER</p>
+                <h2 class="font-serif-kr text-2xl sm:text-3xl font-bold text-stone-800">너에게 전하는 나의 감정 일기</h2>
+            </div>
+            <div id="full-letter-content" class="space-y-8 text-stone-700 text-base sm:text-[17px] leading-[1.9] text-justify"></div>
+            <div class="pt-6 border-t border-stone-200 text-center">
+                <button onclick="toggleViewMode()" class="px-6 py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium hover:bg-rose-600 shadow-md transition-all cursor-pointer">
+                    감정 카드로 다시 넘겨보기
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 토스트 알림 -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-800/90 text-white px-5 py-2.5 rounded-full text-sm shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        마음이 전달되었습니다 💌
+    </div>
+
+    <script>
+        const chapters = [
+            {
+                id: 'intro',
+                tabName: '서문 · 나만의 일기',
+                subtitle: 'Prologue',
+                title: '나만의 방식으로 적는 일기',
+                icon: '✍️',
+                themeBg: 'linear-gradient(135deg, #fffbeb 0%, #fff1f2 50%, #ffedd5 100%)',
+                particleColor: 'rgba(245, 158, 11, 0.35)',
+                particleMode: 'float',
+                quote: '“일기 - 그저 그 하루의 일로 치부하지 않고, 내가 느낀 감정 경험에 대한 총체적인 것들을 적는 것. 이전의 일과 미래에 있을 일을 포함하여.”',
+                paragraphs: [
+                    '- 온전한 감정을 말로 표현하지 못해 다시 한 번 글로 내 감정을 정리해서 드립니다. -',
+                    '일기는 형식이 있는 걸까? 사실 \'일기\'라는 것에 조금 얽매여 있었던 것 같기도 해. 그래서만은 아니지만 그랬기 때문에 글을 쓰기가 어려웠던 것 같기도 하고.. 그런데 글을 쓰는 데 있어 \'글을 잘 쓰는 사람\'과 \'못 쓰는 사람\'이 있는 게 아니라, \'글을 쓰는 사람\'과 \'글을 쓰지 않는 사람\'이 있다고 하더라고. 지금부터 \'일기\'라는 것을 나만의 방식으로 정의해 보고 적어볼게.',
+                    '되게 쉬운 거야! 내 감정 그대로 적으면 되는 거니까! 그래서 지금부터 내가 너를 만나며 느낀 다양한 감정을 하나하나 적어볼 거야.'
+                ]
+            },
+            {
+                id: 'happiness',
+                tabName: '1. 행복',
+                subtitle: 'Emotion 01 · Happiness',
+                title: '1. 행복 - 나의 행복이 되어줘',
+                icon: '☀️',
+                themeBg: 'linear-gradient(135deg, #fef3c7 0%, #ffe4e6 50%, #fef9c3 100%)',
+                particleColor: 'rgba(251, 113, 133, 0.45)',
+                particleMode: 'rise',
+                quote: '“이제 나는 \'행복\'이 너라고 생각이 들 정도야~ 그중에서도 어떤 일이 나를 제일 행복하게 하는지 알아? ㅎㅎ”',
+                paragraphs: [
+                    '너를 생각하면 가장 먼저 생각나는 감정은 \'행복\'이야. 오늘도 그래. 너는 나에게 잘 표현하지 않는다고 하면서도, 가장 확실하게 나에게 마음을 표현해 주고 있어. 그런 너를 보면 나는 매일이 행복해지는 거지..!',
+                    '내가 힘들고 불안한 감정에서 못 나오고 있을 때 나를 꺼내준 것도 너야. 밤에 같이 드라마를 보는 거. 같이 밖에 나가 맛있는 것을 먹으러 가는 거. 영화를 보고, 카페를 가고, 여행을 가고. 그 모든 활동이 너랑 했어서 더 행복하기만 했어.',
+                    '나는 네가 웃을 때가 제일 행복해~ㅎ 나는 다른 사람의 감정을 더 많이 느끼는 사람이면서도, 나 스스로보다 다른 사람을 더 생각해서 너의 행복이 나의 행복보다 더 크게 느껴지더라고! 그러니 앞으로 더 자기 씨에게 웃음을 주기 위해 노력해 볼게. 나의 행복이 되어줘.'
+                ]
+            },
+            {
+                id: 'anxiety',
+                tabName: '2. 불안',
+                subtitle: 'Emotion 02 · Anxiety & Deep Love',
+                title: '2. 불안 - 그 이면의 큰 사랑',
+                icon: '🌙',
+                themeBg: 'linear-gradient(135deg, #e0e7ff 0%, #ede9fe 50%, #f1f5f9 100%)',
+                particleColor: 'rgba(99, 102, 241, 0.35)',
+                particleMode: 'wave',
+                quote: '“그만큼 좋아하지 않았으면 이 정도의 불안을 느끼지 않았을 거라고 생각해..!ㅎㅎ 그렇게 나는 불안 속에서 너에 대한 큰 사랑을 동시에 느끼고 있어.”',
+                paragraphs: [
+                    '두 번째로 생각난 감정은 어쩌면 \'불안\'이 아닐까 싶어. 자기의 마음을 보고, 듣고, 이해하면서 더 그랬지. 그런데 나는 자기의 그 불안을 투사해서 받은 감정이 아니야. 오롯이 나만의 불안 같아. 어떻게 보면 안 좋은 감정으로 보이려나? 그런데 있잖아? 세상은 항상 흑과 백이 있더라고, 감정에도 이면이 있다는 거야..! 너의 불안은 사실 어디서 정확히 어떻게 생겨나는지 아직은 모르겠어 ㅎㅎ ㅠㅠ 그래서 나의 불안에 대해 먼저 이야기해 보려고.',
+                    '나는 누군가가 나를 싫어하는 과정에서 극심한 무서움을 느껴. 그리고 그게 너무 싫고 불안해. 그래서 내가 좋아하는 누군가가 나를 싫어하면 더 무섭고 더 많이 불안해지는 사람이야. 우리가 만나기 전, 그리고 완전 초기, 그리고 요 근래에 종종 불안했던 적이 있는 것 같아. 내 잘못이기도 했고, 잘못일지 모르는 어떤 무언가에 불안을 느꼈나 봐.',
+                    '그런데 반대로 생각하면 나는 너를 너무 좋아해서, 그런 네가 나를 싫어하고 떠날까 봐 더 무섭고 불안했던 거지..! 그만큼 좋아하지 않았으면 이 정도의 불안을 느끼지 않았을 거라고 생각해..!ㅎㅎ 그렇게 나는 불안 속에서 너에 대한 큰 사랑을 동시에 느끼고 있어.'
+                ]
+            },
+            {
+                id: 'sorry',
+                tabName: '3. 미안함',
+                subtitle: 'Emotion 03 · Apology & Gratitude',
+                title: '3. 미안함 - 그리고 고마움',
+                icon: '🌿',
+                themeBg: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 50%, #fef3c7 100%)',
+                particleColor: 'rgba(16, 185, 129, 0.35)',
+                particleMode: 'float',
+                quote: '“그런 나를 이해해 주고 받아줘서 정말 고마워..! 앞으로는 더 기댈 수 있는 멋진 어른이 되어 볼게..ㅎ..히히”',
+                paragraphs: [
+                    '세 번째 감정은 미안한 감정이야. 매일같이 나는 너에게 미안한 감정을 표현해. 그러고 싶지 않으면서도, 내 부족한 모습이 너에게 상처가 됐을까 봐 미안함을 표현하는 것 같아. 나는 연애를 많이 해보지도, 오래 해보지도 않은 사람이라, 나의 서투른 행동이 상처가 됐을까 봐 무섭기도 해, 불안한 감정이 함께 있지...',
+                    '동시에 이런 종류의 미안함도 있어. 처음 만나기 시작했을 때의 나의 마음이 불안정한 상태라, 그런 감정을 전이했을까 봐, 그리고 내 힘듦을 너에게 공유하고 있을까 봐.. 어느 순간 마음이 무거워진 적도 있어..ㅎㅎ.',
+                    '그런 나를 이해해 주고 받아줘서 정말 고마워..! 앞으로는 더 기댈 수 있는 멋진 어른이 되어 볼게..ㅎ..히히'
+                ]
+            },
+            {
+                id: 'epilogue',
+                tabName: '마무리 인사',
+                subtitle: 'Epilogue · To My Love',
+                title: '잘자 자기씨~',
+                icon: '💌',
+                themeBg: 'linear-gradient(135deg, #ffe4e6 0%, #fce7f3 50%, #ffedd5 100%)',
+                particleColor: 'rgba(244, 63, 94, 0.45)',
+                particleMode: 'heart',
+                quote: '“두서없고 너무 작은 글이자 작은 마음이지만, 보여주지 못한 마음이라 생각하면 꽤 큰 마음이지 않았을까..? ㅎㅎ”',
+                paragraphs: [
+                    '더 많은 감정이 남아 있겠지? 그런데 어떻게 전달해야 하는지, 그리고 감정을 더 세분화하지 못해서 더 예쁜 말로 담기가 어렵네..ㅠ 너를 만나며 더 배워볼게! 내 글이 너에게 어떻게 다가갈지 모르겠지만, 나는 너의 글이 정말 크게 다가왔던 적이 많아.. 두서없고 너무 작은 글이자 작은 마음이지만, 보여주지 못한 마음이라 생각하면 꽤 큰 마음이지 않았을까..? ㅎㅎ',
+                    '항상 좋아하고 사랑하는 내 마음 알지요 ~ 내일 만나서 더 많은 얘기 나누쟈 ~ 잘자 자기씨~'
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+        let isFullView = false;
+
+        const envelopeScreen = document.getElementById('envelope-screen');
+        const storyScreen = document.getElementById('story-screen');
+        const fullLetterScreen = document.getElementById('full-letter-screen');
+        const chapterBadge = document.getElementById('chapter-badge');
+        const toggleViewBtn = document.getElementById('toggle-view-btn');
+
+        // 편지 열기 (하트 클릭 = 사용자 동작이므로 이때 음악 자동 시작 가능)
+        function openLetter() {
+            envelopeScreen.classList.add('hidden');
+            storyScreen.classList.remove('hidden');
+            storyScreen.classList.add('flex');
+            chapterBadge.classList.remove('opacity-0');
+            toggleViewBtn.classList.remove('hidden');
+
+            renderTabs();
+            renderFullLetter();
+            updateChapter(0);
+
+            startMusic();
+        }
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById('emotion-tabs');
+            tabsContainer.innerHTML = chapters.map((ch, idx) => `
+                <button onclick="updateChapter(${idx})" id="tab-${idx}"
+                    class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border">
+                    ${ch.tabName}
+                </button>
+            `).join('');
+        }
+
+        function updateChapter(index) {
+            currentIndex = index;
+            const ch = chapters[index];
+
+            document.body.style.background = ch.themeBg;
+            particleConfig.color = ch.particleColor;
+            particleConfig.mode = ch.particleMode;
+
+            chapterBadge.textContent = `${index + 1} / ${chapters.length} · ${ch.tabName}`;
+
+            chapters.forEach((_, idx) => {
+                const tab = document.getElementById(`tab-${idx}`);
+                if (idx === index) {
+                    tab.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-stone-800 text-white shadow-sm border-stone-800 transition-all cursor-pointer scale-105';
+                } else {
+                    tab.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white/60 hover:bg-white/90 text-stone-600 border-white/60 transition-all cursor-pointer';
+                }
+            });
+
+            const card = document.getElementById('story-card');
+            card.classList.remove('animate-fade-in-up');
+            void card.offsetWidth;
+            card.classList.add('animate-fade-in-up');
+
+            document.getElementById('card-subtitle').textContent = ch.subtitle;
+            document.getElementById('card-title').textContent = ch.title;
+            document.getElementById('card-icon').textContent = ch.icon;
+
+            const quoteBox = document.getElementById('card-quote-box');
+            if (ch.quote) {
+                quoteBox.textContent = ch.quote;
+                quoteBox.classList.remove('hidden');
+            } else {
+                quoteBox.classList.add('hidden');
+            }
+
+            document.getElementById('card-body').innerHTML = ch.paragraphs.map(p => `<p>${p}</p>`).join('');
+
+            document.getElementById('progress-dots').innerHTML = chapters.map((_, idx) => `
+                <span class="h-1.5 rounded-full transition-all duration-300 ${idx === index ? 'w-5 bg-rose-500' : 'w-1.5 bg-stone-300'}"></span>
+            `).join('');
+
+            document.getElementById('prev-btn').disabled = (index === 0);
+            const nextBtn = document.getElementById('next-btn');
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (index === chapters.length - 1) {
+                nextBtnText.textContent = '마음 간직하기 ♥';
+                nextBtn.className = 'flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-medium bg-rose-500 text-white hover:bg-rose-600 shadow-md transition-all cursor-pointer';
+            } else {
+                nextBtnText.textContent = '다음 감정';
+                nextBtn.className = 'flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white hover:bg-stone-700 shadow-sm transition-all cursor-pointer';
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changeChapter(delta) {
+            const nextIdx = currentIndex + delta;
+            if (nextIdx >= 0 && nextIdx < chapters.length) {
+                updateChapter(nextIdx);
+            } else if (nextIdx === chapters.length) {
+                burstHearts();
+                showToast('오늘도, 내일도 사랑해 자기씨 ♥');
+            }
+        }
+
+        function toggleViewMode() {
+            isFullView = !isFullView;
+            if (isFullView) {
+                storyScreen.classList.add('hidden');
+                storyScreen.classList.remove('flex');
+                fullLetterScreen.classList.remove('hidden');
+                toggleViewBtn.textContent = '카드별로 넘겨보기';
+                chapterBadge.textContent = '전체 편지 보기';
+            } else {
+                fullLetterScreen.classList.add('hidden');
+                storyScreen.classList.remove('hidden');
+                storyScreen.classList.add('flex');
+                toggleViewBtn.textContent = '전체 편지 한눈에 보기';
+                updateChapter(currentIndex);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderFullLetter() {
+            const container = document.getElementById('full-letter-content');
+            container.innerHTML = chapters.map((ch, idx) => `
+                <div class="${idx > 0 ? 'pt-6 border-t border-stone-200/70' : ''} space-y-3">
+                    <h3 class="font-serif-kr text-xl font-bold text-stone-800 flex items-center gap-2">
+                        <span>${ch.icon}</span>
+                        <span>${ch.title}</span>
+                    </h3>
+                    ${ch.paragraphs.map(p => `<p class="text-stone-700 leading-[1.85]">${p}</p>`).join('')}
+                </div>
+            `).join('');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => toast.classList.add('opacity-0'), 3000);
+        }
+
+        // ==========================================
+        // 배경음악: music.mp3의 2초 ~ 3분(180초) 구간만 반복
+        // ==========================================
+        const MUSIC_START = 2;      // 시작 지점(초)
+        const MUSIC_END = 180;      // 끝 지점(초) = 3분
+        const FADE_SEC = 2.5;       // 앞뒤 페이드 길이(초)
+        const MAX_VOLUME = 0.6;     // 최대 볼륨 (0 ~ 1)
+
+        const bgm = document.getElementById('bgm');
+        let isAudioPlaying = false;
+        let fadeTimer = null;
+
+        bgm.addEventListener('error', () => {
+            showToast('음원 파일(music.mp3)을 찾을 수 없어요');
+            setSoundIcon(false);
+            isAudioPlaying = false;
+        });
+
+        function setSoundIcon(on) {
+            document.getElementById('sound-icon-on').classList.toggle('hidden', !on);
+            document.getElementById('sound-icon-off').classList.toggle('hidden', on);
+        }
+
+        // 구간 감시 + 시작/끝 페이드
+        function watchSegment() {
+            clearInterval(fadeTimer);
+            fadeTimer = setInterval(() => {
+                if (bgm.paused) return;
+                const t = bgm.currentTime;
+                const end = Math.min(MUSIC_END, bgm.duration || MUSIC_END);
+
+                if (t < MUSIC_START) bgm.currentTime = MUSIC_START;
+
+                if (t >= end - 0.05) {
+                    // 끝에 도달하면 시작 지점으로 되돌려 반복
+                    bgm.currentTime = MUSIC_START;
+                    bgm.volume = 0;
+                    return;
+                }
+
+                let v = MAX_VOLUME;
+                if (t - MUSIC_START < FADE_SEC) v = MAX_VOLUME * ((t - MUSIC_START) / FADE_SEC);
+                if (end - t < FADE_SEC) v = MAX_VOLUME * ((end - t) / FADE_SEC);
+                bgm.volume = Math.max(0, Math.min(MAX_VOLUME, v));
+            }, 100);
+        }
+
+        // 원본 음원이 3분보다 짧아서 끝까지 재생된 경우에도 반복
+        bgm.addEventListener('ended', () => {
+            if (isAudioPlaying) {
+                bgm.currentTime = MUSIC_START;
+                bgm.play().catch(() => {});
+            }
+        });
+
+        async function startMusic() {
+            try {
+                if (bgm.currentTime < MUSIC_START || bgm.currentTime >= MUSIC_END) {
+                    bgm.currentTime = MUSIC_START;
+                }
+                bgm.volume = 0;
+                await bgm.play();
+                isAudioPlaying = true;
+                setSoundIcon(true);
+                watchSegment();
+            } catch (e) {
+                // 브라우저 자동재생 차단 시: 오른쪽 위 스피커 버튼으로 켤 수 있음
+                isAudioPlaying = false;
+                setSoundIcon(false);
+                showToast('오른쪽 위 🔈 버튼을 눌러 음악을 켜주세요');
+            }
+        }
+
+        function stopMusic() {
+            bgm.pause();
+            clearInterval(fadeTimer);
+            isAudioPlaying = false;
+            setSoundIcon(false);
+        }
+
+        function toggleAudio() {
+            if (isAudioPlaying) {
+                stopMusic();
+            } else {
+                startMusic();
+            }
+        }
+
+        // ==========================================
+        // 배경 파티클 (Canvas)
+        // ==========================================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleConfig = {
+            color: 'rgba(245, 158, 11, 0.35)',
+            mode: 'float'
+        };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(isBurst = false) {
+                this.reset(isBurst);
+            }
+            reset(isBurst = false) {
+                this.x = isBurst ? canvas.width / 2 : Math.random() * canvas.width;
+                this.y = isBurst ? canvas.height / 2 : Math.random() * canvas.height;
+                this.size = Math.random() * 6 + 2;
+                this.speedX = (Math.random() - 0.5) * (isBurst ? 6 : 0.8);
+                this.speedY = isBurst ? (Math.random() - 0.5) * 6 - 2 : -(Math.random() * 0.6 + 0.2);
+                this.alpha = Math.random() * 0.6 + 0.2;
+                this.isBurst = isBurst;
+                this.angle = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.angle += 0.02;
+                if (this.isBurst) {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.speedY += 0.08;
+                    this.alpha -= 0.012;
+                    return;
+                }
+                if (particleConfig.mode === 'rise') {
+                    this.y -= Math.abs(this.speedY) * 1.4;
+                    this.x += Math.sin(this.angle) * 0.5;
+                } else if (particleConfig.mode === 'wave') {
+                    this.x += Math.cos(this.angle) * 0.8;
+                    this.y += Math.sin(this.angle) * 0.5;
+                } else {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                }
+                if (this.y < -10) this.y = canvas.height + 10;
+                if (this.y > canvas.height + 10) this.y = -10;
+                if (this.x < -10) this.x = canvas.width + 10;
+                if (this.x > canvas.width + 10) this.x = -10;
+            }
+            draw() {
+                if (this.alpha <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.isBurst ? '#f43f5e' : particleConfig.color;
+                if (particleConfig.mode === 'heart' || this.isBurst) {
+                    const s = this.size * 1.4;
+                    ctx.translate(this.x, this.y);
+                    ctx.beginPath();
+                    ctx.moveTo(0, s / 4);
+                    ctx.bezierCurveTo(0, 0, -s / 2, 0, -s / 2, s / 4);
+                    ctx.bezierCurveTo(-s / 2, s / 2, 0, s * 0.75, 0, s);
+                    ctx.bezierCurveTo(0, s * 0.75, s / 2, s / 2, s / 2, s / 4);
+                    ctx.bezierCurveTo(s / 2, 0, 0, 0, 0, s / 4);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 45; i++) particles.push(new Particle(false));
+        }
+
+        function burstHearts() {
+            for (let i = 0; i < 30; i++) particles.push(new Particle(true));
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].isBurst && particles[i].alpha <= 0) particles.splice(i, 1);
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.onload = function () {
+            initParticles();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
